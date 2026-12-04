@@ -74,5 +74,17 @@ Horarios vigentes y entregas en sábado; estado actual del pedido 10880 y cohere
 - Enviar / hacer / deshacer (side effects) **siempre con aprobación explícita de Diego por acción**; por defecto solo redactar borradores. Deshacer = restauración verificada (datos disponibles + nueva fecha/condiciones, sin duplicados, ambos lugares coherentes); en WhatsApp «eliminar para todos» solo dentro de la ventana que permite WhatsApp y con aprobación. Nunca borrado silencioso. Nunca inventar número de respuesta, fecha, pago, dirección o confirmación.
 
 ## 9. Plug-and-play
-- `bash scripts/install-hermes.sh` desde la raíz del repo: copia este skill a `~/.hermes/skills/pecanding-context`, configura el modelo local (`lfm3` vía Ollama, provider custom) si falta, y agrega `mcp_servers.csv-tools` a `~/.hermes/config.yaml` con backup. Requiere: hermes instalado, `ollama pull lfm3`, y un MCP de Google Drive con tu OAuth.
+- `bash scripts/install-hermes.sh` desde la raíz del repo: copia este skill a `~/.hermes/skills/pecanding-context`, configura el modelo local (`lfm3` vía Ollama, provider custom) si falta, y agrega `mcp_servers.csv-tools` a `~/.hermes/config.yaml` con backup (dentro de `mcp_servers` si ya existe). Requiere: hermes instalado, `ollama pull lfm3`, y un MCP de Google Drive con tu OAuth.
 - Continuidad completa entre IAs (documento portátil): `CONTINUIDAD_IA.md` en la raíz del repo, también como `references/CONTINUIDAD_IA.md` de este skill.
+
+## 10. Computer-use en la iMac (macOS, cua-driver): setup, troubleshooting y fallbacks
+- Hermes usa **cua-driver** para `computer_use`. Si falla con "session setup failed / unhandled errors in a TaskGroup":
+  1. Permisos: System Settings → Privacy & Security → **Accessibility** y **Screen Recording** → permitir el binario de cua-driver. Tras dar **Screen Recording**, **cerrar sesión o reiniciar la Mac** (macOS solo aplica ese permiso tras reinicio). El primer screenshot dispara el prompt de macOS: clic en Allow.
+  2. `hermes doctor` para diagnosticar; logs en `~/.hermes/logs/errors.log`. Si el error imprime el comando exacto de una dependencia faltante, ejecútalo tal cual.
+  3. Verifica que el toolset esté activo: `hermes tools` → `computer_use` habilitado y que NO esté en `agent.disabled_toolsets`.
+  4. `HERMES_API_TIMEOUT=1800` en `~/.hermes/.env`.
+- **Fallbacks para el eje de congruencia** (no bloquearse si cua-driver no levanta):
+  - **WhatsApp:** (a) `computer_use` sobre WhatsApp Web/Desktop en la iMac; (b) gateway WhatsApp de Hermes (`hermes setup gateway`, vincula el número del negocio); (c) chats exportados en Drive (`chat.txt` por clienta, carpeta compartida).
+  - **Datos del formulario:** la página `whatsform.com/pecandingformulario` es el formulario **en blanco** (sólo sirve para ver los nombres de los campos). Los datos reales viven en la **hoja de Google vinculada** → léela con el MCP **gdrive**, no con el navegador.
+  - **Notion:** MCP de Notion → PEDIDOS PECANDING.
+- Nunca llenar/enviar el WhatsForm de un pedido real sin aprobación explícita de Diego; nunca enviar mensajes de WhatsApp sin aprobación por mensaje.

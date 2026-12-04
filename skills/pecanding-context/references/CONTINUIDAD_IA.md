@@ -71,6 +71,8 @@ Operar los agentes de IA de pecanding:
   - Por defecto el agente solo **redacta** el mensaje/respuesta y lo muestra para aprobación antes de enviar.
   - Crear/modificar/eliminar pedidos o registros: aprobación explícita; nunca inventar datos (número de respuesta, fecha, pago, dirección, confirmación).
   - **Deshacer** = restauración verificada: recuperar datos disponibles, incorporar la nueva fecha/condiciones, comprobar que no haya duplicados, verificar que Notion y Drive quedaron coherentes; en WhatsApp, «eliminar para todos» solo dentro de la ventana que permite WhatsApp y solo con aprobación. Nunca borrar silenciosamente.
+- **Troubleshooting computer-use en macOS (cua-driver):** si `computer_use` falla con "session setup failed / TaskGroup": (1) dar permisos de Accessibility y Screen Recording al binario de cua-driver en System Settings → Privacy & Security, y **reiniciar la Mac** (Screen Recording aplica tras reinicio); (2) `hermes doctor` + `~/.hermes/logs/errors.log`, ejecutar el comando exacto que imprima el error si falta una dependencia; (3) `hermes tools` → toolset `computer_use` activo y no en `disabled_toolsets`; (4) `HERMES_API_TIMEOUT=1800` en `~/.hermes/.env`.
+- **Fallbacks del eje de congruencia:** WhatsApp = computer_use sobre WhatsApp Web/Desktop, o gateway WhatsApp de Hermes (`hermes setup gateway`), o chats exportados en Drive; datos del formulario = la página whatsform.com es el formulario en blanco, los datos viven en la hoja de Google vinculada (leer con MCP gdrive); Notion = MCP de Notion (PEDIDOS PECANDING). Nunca llenar el WhatsForm de un pedido real ni enviar mensajes sin aprobación explícita de Diego.
 
 ## B.5 — CÓMO CORRER (plug-and-play)
 ```bash
