@@ -27,28 +27,39 @@ else
   echo "      model: { default: \"lfm3\", provider: \"custom\", base_url: \"http://localhost:11434/v1\" }"
 fi
 
-echo "==> [3/4] mcp_servers.csv-tools en config.yaml (con backup, idempotente)"
+echo "==> [3/4] mcp_servers.csv-tools en config.yaml (con backup, idempotente; inserta dentro de mcp_servers si ya existe)"
 mkdir -p "$HERMES_DIR"
-if [ ! -f "$CFG" ]; then
-  touch "$CFG"
-fi
-if grep -q '^mcp_servers:' "$CFG"; then
-  if grep -q 'csv-tools:' "$CFG"; then
-    echo "    SKIP: csv-tools ya está en mcp_servers"
-  else
-    echo "    WARN: $CFG ya tiene mcp_servers; agrega a mano el bloque csv-tools (ver README)"
-  fi
+[ -f "$CFG" ] || touch "$CFG"
+if grep -q 'csv-tools:' "$CFG"; then
+  echo "    SKIP: csv-tools ya está en $CFG"
 else
   cp "$CFG" "$CFG.bak.$(date +%Y%m%d%H%M%S)"
-  cat >> "$CFG" <<YAML
-
-# --- pecanding (agregado por scripts/install-hermes.sh) ---
-mcp_servers:
-  csv-tools:
-    command: "uv"
-    args: ["run", "--directory", "$REPO_DIR/csv-data-analyst", "--group", "mcp", "csv_tools_mcp.py"]
-YAML
-  echo "    OK: csv-tools agregado a $CFG (backup creado)"
+  REPO_DIR="$REPO_DIR" python3 - "$CFG" <<'PY'
+import os, sys
+cfg = sys.argv[1]
+repo = os.environ["REPO_DIR"]
+lines = open(cfg).read().splitlines(keepends=True)
+block = [
+    "  csv-tools:\n",
+    '    command: "uv"\n',
+    f'    args: ["run", "--directory", "{repo}/csv-data-analyst", "--group", "mcp", "csv_tools_mcp.py"]\n',
+]
+out = []
+inserted = False
+for line in lines:
+    out.append(line)
+    if not inserted and line.split("#")[0].strip() == "mcp_servers:":
+        out.extend(block)
+        inserted = True
+if not inserted:
+    if out and not out[-1].endswith("\n"):
+        out[-1] += "\n"
+    out.append("\n# --- pecanding (agregado por scripts/install-hermes.sh) ---\n")
+    out.append("mcp_servers:\n")
+    out.extend(block)
+open(cfg, "w").writelines(out)
+print("    OK: csv-tools agregado a mcp_servers en", cfg)
+PY
 fi
 
 echo "==> [4/4] Pendientes manuales (requieren tus credenciales, el script NO las toca)"
