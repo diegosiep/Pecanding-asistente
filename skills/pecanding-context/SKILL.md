@@ -67,3 +67,12 @@ hermes chat                                             # chatear con el agente
 
 ## 7. Puntos abiertos a confirmar con el equipo (del PDF §9)
 Horarios vigentes y entregas en sábado; estado actual del pedido 10880 y coherencia Notion↔Drive; si 10688/10689 de Bárbara son pedidos independientes o duplicados; política exacta de cambios/devoluciones fuera del flujo del formulario; disponibilidad/precios actuales (no tratar ejemplos históricos como catálogo); qué página «14 al 20 de diciembre de 2026» es la correcta en la bitácora.
+
+## 8. Eje de congruencia WhatsApp–Drive–Notion (REGLA DURA) + computer-use por screen sharing
+- Antes de actuar sobre cualquier pedido, verificar congruencia entre **WhatsApp ↔ Drive (hoja WhatsForm) ↔ Notion (PEDIDOS PECANDING)**. Reportar diferencias; **nunca** resolverlas borrando información. Leer el registro actual antes de escribir; comprobar después. Al eliminar un pedido: quitarlo de Notion Y de Drive y verificar ambos.
+- Acceso a WhatsApp: el agente de Hermes controla la **iMac de pecanding vía screen sharing / computer-use** (ya habilitado por Diego) y puede hacer clic en todas las conversaciones necesarias para leerlas y checar la congruencia. Esto aplica igual en modo agente local completo y en modo solo-skill (este documento). Si en ese momento no hay control de pantalla: indicar a Diego los clics exactos o pedirle que comparta pantalla.
+- Enviar / hacer / deshacer (side effects) **siempre con aprobación explícita de Diego por acción**; por defecto solo redactar borradores. Deshacer = restauración verificada (datos disponibles + nueva fecha/condiciones, sin duplicados, ambos lugares coherentes); en WhatsApp «eliminar para todos» solo dentro de la ventana que permite WhatsApp y con aprobación. Nunca borrado silencioso. Nunca inventar número de respuesta, fecha, pago, dirección o confirmación.
+
+## 9. Plug-and-play
+- `bash scripts/install-hermes.sh` desde la raíz del repo: copia este skill a `~/.hermes/skills/pecanding-context`, configura el modelo local (`lfm3` vía Ollama, provider custom) si falta, y agrega `mcp_servers.csv-tools` a `~/.hermes/config.yaml` con backup. Requiere: hermes instalado, `ollama pull lfm3`, y un MCP de Google Drive con tu OAuth.
+- Continuidad completa entre IAs (documento portátil): `CONTINUIDAD_IA.md` en la raíz del repo, también como `references/CONTINUIDAD_IA.md` de este skill.
