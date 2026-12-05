@@ -35,7 +35,7 @@
 - **GitHub:** `diegosiep`. Repo del proyecto: **`diegosiep/Pecanding-asistente`**, PR draft **#1** (branch `vibe/csv-data-analyst-b3c03a`).
 - **Mistral Studio (workspace):** conectores activos y autenticados: `google_drive_mcp`, `github_app`, `notion`. Skill registrado en el registry: `pecanding-context`.
 - **iMac de pecanding:** tiene **Hermes instalado con control de computadora (screen sharing / computer-use) HABILITADO por Diego**. El negocio atiende por WhatsApp **+52 55 5940 7644** desde esa iMac.
-- **Modelo local:** Ollama con **`lfm3`** (Liquid Foundation Models, licencia abierta, gratis, 256K contexto; Ollama ≥0.40.13 Linux/Win, ≥0.40.12 macOS).
+- **Modelo local:** Ollama con **`lfm3`** (Liquid Foundation Models, licencia abierta, gratis, 256K contexto; Ollama ≥0.40.13 Linux/Win, ≥0.40.12 macOS). Variantes multimodales (skill §11): `ollama pull lfm3-vl` (visión, 128K — fotos referencia/comestible/toppers de clientas) y `ollama pull lfm3-omni` (omni; en Ollama aún sin entrada de audio). Cambiar en sesión: `/model lfm3-vl`; como default: `hermes config set model lfm3-vl`; volver: `hermes config set model lfm3`.
 - **Drive:** carpeta compartida de conversaciones WhatsApp: `https://drive.google.com/drive/folders/1HYOPq-guSd-FFsZAX0Fis_thlpVuEJ10` (carpetas por clienta con `chat.txt`/`chat.md` + `.zip`).
 
 ---
@@ -92,6 +92,7 @@ hermes chat                            # y en el chat: /pecanding-context <tarea
 2. Reconciliación semanal Notion↔Drive pedido por pedido (reportar diferencias, no borrar).
 3. Analítica: `csv-data-analyst` sobre la hoja WhatsForm exportada a CSV.
 4. Opcional: workflow de CI (pytest) en el repo; mergear PR #1 a main.
+5. Probar variantes Liquid multimodales `lfm3-vl` / `lfm3-omni` (ver skill §11): pull + `/model lfm3-vl` en hermes chat; `lfm3` (texto 1.7B/256K, tool-calling nativo) sigue siendo el default recomendado para el agente.
 
 ## B.7 — HISTORIAL (tareas cerradas, referencia)
 - v1–v6 (jul 2026, Claude/Cowork): Manual del Colaborador Pecanding y Reglamento de Cocina (docx con branding; ver historial del template original). Cerradas.

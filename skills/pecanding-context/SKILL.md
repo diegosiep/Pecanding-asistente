@@ -59,9 +59,13 @@ description: "Contexto completo del proyecto Pecanding-asistente: reglas operati
 ```bash
 git clone https://github.com/diegosiep/Pecanding-asistente.git
 cd Pecanding-asistente/csv-data-analyst && uv run --group mcp python -m pytest tests -q   # tests
-ollama pull lfm3                                        # modelo local Liquid (gratis)
+ollama pull lfm3                                        # modelo local Liquid (gratis, texto 1.7B/256K)
+ollama pull lfm3-vl                                     # variante visión (fotos de clientas, 128K) — ver §11
+ollama pull lfm3-omni                                   # variante omni (imagen+voz) — ver §11
 curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash   # app Hermes
 hermes chat                                             # chatear con el agente
+/model lfm3-vl                                          # dentro de hermes chat: probar VL en la sesión
+hermes config set model lfm3                           # volver al modelo de texto por defecto
 # Studio/Vibe (ruta Mistral): AGENT_PROVIDER=ollama AGENT_MODEL=lfm3 uv run --env-file .env agents chat
 ```
 
@@ -88,3 +92,12 @@ Horarios vigentes y entregas en sábado; estado actual del pedido 10880 y cohere
   - **Datos del formulario:** la página `whatsform.com/pecandingformulario` es el formulario **en blanco** (sólo sirve para ver los nombres de los campos). Los datos reales viven en la **hoja de Google vinculada** → léela con el MCP **gdrive**, no con el navegador.
   - **Notion:** MCP de Notion → PEDIDOS PECANDING.
 - Nunca llenar/enviar el WhatsForm de un pedido real sin aprobación explícita de Diego; nunca enviar mensajes de WhatsApp sin aprobación por mensaje.
+
+## 11. Probar lfm3-vl y/o lfm3-omni (variantes multimodales de Liquid — también gratis y locales)
+- Descarga: `ollama pull lfm3-vl` y/o `ollama pull lfm3-omni` (`latest` = `:2b`; ~1.5–1.7 GB y ~2.0–2.4 GB; licencia LFM Open License v1.0; ya tienes Ollama ≥0.40.13). Verifica con `ollama list`.
+- Cambiar de modelo **dentro de la sesión**: `/model lfm3-vl` o `/model lfm3-omni`. Como default permanente: `hermes config set model lfm3-vl`. Volver al de texto: `hermes config set model lfm3`.
+- Contexto servido por Ollama: lfm3-vl y lfm3-omni anuncian **125K** (fichas HF: 128K VL, 32K omni) → cumplen la regla de Hermes de ≥64K. Si aun así Hermes rechaza el modelo, crea un Modelfile con `FROM lfm3-vl` + `PARAMETER num_ctx 65536` y `ollama create lfm3-vl-64k -f Modelfile`, y usa ese nombre.
+- Qué aportan en pecanding:
+  - **lfm3-vl (visión, con thinking)**: leer las fotos de las clientas (foto referencia / comestible / toppers), comparar diseño vs. referencia, leer capturas de pantalla de WhatsApp o del formulario enviadas como imagen. En Hermes adjunta la imagen con `@ruta/al/archivo.jpg` o pégala en el chat.
+  - **lfm3-omni (texto+imagen+video+audio → texto/voz)**: igual que VL más notas de voz de clientas. **Ojo:** en los tags de Ollama, lfm3-omni/lfm3-audio aún no exponen entrada de audio (solo Text, Image) — pruébalo antes de depender de audio; para voz, transcribe por otra vía.
+- Recomendación: dejar **`lfm3` (texto 1.7B, 256K) como default del agente con herramientas** (está post-entrenado para agentes tipo Hermes/Pi/OpenClaw y tiene tool-calling nativo con el tag de librería de Ollama; importar el GGUF de HF directo pierde el parser de herramientas). Usar **lfm3-vl** sólo para tareas con imágenes (fotos de pedidos). Memoria: cada modelo ocupa ~1–2.4 GB de RAM al cargarse; con poca RAM, `OLLAMA_KEEP_ALIVE=5m` para descargarlos entre uso y uso.
